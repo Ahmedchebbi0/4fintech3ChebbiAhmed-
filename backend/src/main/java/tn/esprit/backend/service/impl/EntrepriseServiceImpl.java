@@ -2,6 +2,7 @@ package tn.esprit.backend.service.impl;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.backend.dto.EntrepriseDTO;
 import tn.esprit.backend.entity.Entreprise;
 import tn.esprit.backend.repository.EntrepriseRepository;
 import tn.esprit.backend.service.IEntrepriseService;
@@ -12,16 +13,26 @@ import java.util.List;
 @AllArgsConstructor
 public class EntrepriseServiceImpl implements IEntrepriseService {
 
-    EntrepriseRepository entrepriseRepository;
+    private final EntrepriseRepository entrepriseRepository;
 
     @Override
-    public Entreprise addEntreprise(Entreprise entreprise) {
-        return entrepriseRepository.save(entreprise);
+    public EntrepriseDTO addEntreprise(EntrepriseDTO entrepriseDTO) {
+        Entreprise entreprise = new Entreprise();
+        entreprise.setNom(entrepriseDTO.getNom());
+        entreprise.setAdresse(entrepriseDTO.getAdresse());
+
+        return toDTO(entrepriseRepository.save(entreprise));
     }
 
     @Override
-    public Entreprise updateEntreprise(Entreprise entreprise) {
-        return entrepriseRepository.save(entreprise);
+    public EntrepriseDTO updateEntreprise(EntrepriseDTO entrepriseDTO) {
+        Entreprise entreprise = entrepriseRepository.findById(entrepriseDTO.getId())
+                .orElseThrow(() -> new RuntimeException("Entreprise introuvable"));
+
+        entreprise.setNom(entrepriseDTO.getNom());
+        entreprise.setAdresse(entrepriseDTO.getAdresse());
+
+        return toDTO(entrepriseRepository.save(entreprise));
     }
 
     @Override
@@ -30,12 +41,25 @@ public class EntrepriseServiceImpl implements IEntrepriseService {
     }
 
     @Override
-    public Entreprise getEntrepriseById(Long id) {
-        return entrepriseRepository.findById(id).orElse(null);
+    public EntrepriseDTO getEntrepriseById(Long id) {
+        return entrepriseRepository.findById(id)
+                .map(this::toDTO)
+                .orElse(null);
     }
 
     @Override
-    public List<Entreprise> getAllEntreprises() {
-        return entrepriseRepository.findAll();
+    public List<EntrepriseDTO> getAllEntreprises() {
+        return entrepriseRepository.findAll()
+                .stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
+    private EntrepriseDTO toDTO(Entreprise entreprise) {
+        return new EntrepriseDTO(
+                entreprise.getId(),
+                entreprise.getNom(),
+                entreprise.getAdresse()
+        );
     }
 }

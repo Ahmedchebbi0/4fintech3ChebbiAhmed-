@@ -2,6 +2,7 @@ package tn.esprit.backend.service.impl;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.backend.dto.ProjetDTO;
 import tn.esprit.backend.entity.Projet;
 import tn.esprit.backend.repository.ProjetRepository;
 import tn.esprit.backend.service.IProjetService;
@@ -12,16 +13,22 @@ import java.util.List;
 @AllArgsConstructor
 public class ProjetServiceImpl implements IProjetService {
 
-    ProjetRepository projetRepository;
+    private final ProjetRepository projetRepository;
 
     @Override
-    public Projet addProjet(Projet projet) {
-        return projetRepository.save(projet);
+    public ProjetDTO addProjet(ProjetDTO projetDTO) {
+        Projet projet = new Projet();
+        projet.setSujet(projetDTO.getSujet());
+        return toDTO(projetRepository.save(projet));
     }
 
     @Override
-    public Projet updateProjet(Projet projet) {
-        return projetRepository.save(projet);
+    public ProjetDTO updateProjet(ProjetDTO projetDTO) {
+        Projet projet = projetRepository.findById(projetDTO.getId())
+                .orElseThrow(() -> new RuntimeException("Projet introuvable"));
+
+        projet.setSujet(projetDTO.getSujet());
+        return toDTO(projetRepository.save(projet));
     }
 
     @Override
@@ -30,12 +37,21 @@ public class ProjetServiceImpl implements IProjetService {
     }
 
     @Override
-    public Projet getProjetById(Long id) {
-        return projetRepository.findById(id).orElse(null);
+    public ProjetDTO getProjetById(Long id) {
+        return projetRepository.findById(id)
+                .map(this::toDTO)
+                .orElse(null);
     }
 
     @Override
-    public List<Projet> getAllProjets() {
-        return projetRepository.findAll();
+    public List<ProjetDTO> getAllProjets() {
+        return projetRepository.findAll()
+                .stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
+    private ProjetDTO toDTO(Projet projet) {
+        return new ProjetDTO(projet.getId(), projet.getSujet());
     }
 }

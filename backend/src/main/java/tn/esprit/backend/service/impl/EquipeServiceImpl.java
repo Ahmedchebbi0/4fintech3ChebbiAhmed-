@@ -2,6 +2,8 @@ package tn.esprit.backend.service.impl;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.backend.dto.EquipeDTO;
+import tn.esprit.backend.dto.EntrepriseDTO;
 import tn.esprit.backend.entity.Entreprise;
 import tn.esprit.backend.entity.Equipe;
 import tn.esprit.backend.entity.Projet;
@@ -16,18 +18,46 @@ import java.util.List;
 @AllArgsConstructor
 public class EquipeServiceImpl implements IEquipeService {
 
-    EquipeRepository equipeRepository;
-    EntrepriseRepository entrepriseRepository;
-    ProjetRepository projetRepository;
+    private final EquipeRepository equipeRepository;
+    private final EntrepriseRepository entrepriseRepository;
+    private final ProjetRepository projetRepository;
 
     @Override
-    public Equipe addEquipe(Equipe equipe) {
-        return equipeRepository.save(equipe);
+    public EquipeDTO addEquipe(EquipeDTO equipeDTO) {
+        Equipe equipe = new Equipe();
+        equipe.setNom(equipeDTO.getNom());
+        equipe.setSpecialite(equipeDTO.getSpecialite());
+
+        if (equipeDTO.getEntreprise() != null
+                && equipeDTO.getEntreprise().getId() != null) {
+            Entreprise entreprise = entrepriseRepository
+                    .findById(equipeDTO.getEntreprise().getId())
+                    .orElseThrow(() -> new RuntimeException("Entreprise introuvable"));
+            equipe.setEntreprise(entreprise);
+        }
+
+        return toDTO(equipeRepository.save(equipe));
     }
 
     @Override
-    public Equipe updateEquipe(Equipe equipe) {
-        return equipeRepository.save(equipe);
+    public EquipeDTO updateEquipe(EquipeDTO equipeDTO) {
+        Equipe equipe = equipeRepository.findById(equipeDTO.getId())
+                .orElseThrow(() -> new RuntimeException("Equipe introuvable"));
+
+        equipe.setNom(equipeDTO.getNom());
+        equipe.setSpecialite(equipeDTO.getSpecialite());
+
+        if (equipeDTO.getEntreprise() != null
+                && equipeDTO.getEntreprise().getId() != null) {
+            Entreprise entreprise = entrepriseRepository
+                    .findById(equipeDTO.getEntreprise().getId())
+                    .orElseThrow(() -> new RuntimeException("Entreprise introuvable"));
+            equipe.setEntreprise(entreprise);
+        } else {
+            equipe.setEntreprise(null);
+        }
+
+        return toDTO(equipeRepository.save(equipe));
     }
 
     @Override
@@ -36,33 +66,68 @@ public class EquipeServiceImpl implements IEquipeService {
     }
 
     @Override
-    public Equipe getEquipeById(Long id) {
-        return equipeRepository.findById(id).orElse(null);
+    public EquipeDTO getEquipeById(Long id) {
+        return equipeRepository.findById(id)
+                .map(this::toDTO)
+                .orElse(null);
     }
 
     @Override
-    public List<Equipe> getAllEquipes() {
-        return equipeRepository.findAll();
+    public List<EquipeDTO> getAllEquipes() {
+        return equipeRepository.findAll()
+                .stream()
+                .map(this::toDTO)
+                .toList();
     }
 
     @Override
-    public List<Equipe> getEquipesByEntreprise(Long entrepriseId) {
-        return equipeRepository.findByEntrepriseId(entrepriseId);
+    public List<EquipeDTO> getEquipesByEntreprise(Long entrepriseId) {
+        return equipeRepository.findByEntrepriseId(entrepriseId)
+                .stream()
+                .map(this::toDTO)
+                .toList();
     }
 
     @Override
-    public Equipe assignEquipeToEntreprise(Long equipeId, Long entrepriseId) {
-        Equipe equipe = equipeRepository.findById(equipeId).orElse(null);
-        Entreprise entreprise = entrepriseRepository.findById(entrepriseId).orElse(null);
+    public EquipeDTO assignEquipeToEntreprise(Long equipeId, Long entrepriseId) {
+        Equipe equipe = equipeRepository.findById(equipeId)
+                .orElseThrow(() -> new RuntimeException("Equipe introuvable"));
+
+        Entreprise entreprise = entrepriseRepository.findById(entrepriseId)
+                .orElseThrow(() -> new RuntimeException("Entreprise introuvable"));
+
         equipe.setEntreprise(entreprise);
-        return equipeRepository.save(equipe);
+        return toDTO(equipeRepository.save(equipe));
     }
 
     @Override
-    public Equipe assignEquipeToProjet(Long equipeId, Long projetId) {
-        Equipe equipe = equipeRepository.findById(equipeId).orElse(null);
-        Projet projet = projetRepository.findById(projetId).orElse(null);
+    public EquipeDTO assignEquipeToProjet(Long equipeId, Long projetId) {
+        Equipe equipe = equipeRepository.findById(equipeId)
+                .orElseThrow(() -> new RuntimeException("Equipe introuvable"));
+
+        Projet projet = projetRepository.findById(projetId)
+                .orElseThrow(() -> new RuntimeException("Projet introuvable"));
+
         equipe.getProjets().add(projet);
-        return equipeRepository.save(equipe);
+        return toDTO(equipeRepository.save(equipe));
+    }
+
+    private EquipeDTO toDTO(Equipe equipe) {
+        EntrepriseDTO entrepriseDTO = null;
+
+        if (equipe.getEntreprise() != null) {
+            entrepriseDTO = new EntrepriseDTO(
+                    equipe.getEntreprise().getId(),
+                    equipe.getEntreprise().getNom(),
+                    equipe.getEntreprise().getAdresse()
+            );
+        }
+
+        return new EquipeDTO(
+                equipe.getId(),
+                equipe.getNom(),
+                equipe.getSpecialite(),
+                entrepriseDTO
+        );
     }
 }

@@ -2,6 +2,8 @@ package tn.esprit.backend.service.impl;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.backend.dto.ProjetDTO;
+import tn.esprit.backend.dto.ProjetDetailleDTO;
 import tn.esprit.backend.entity.Projet;
 import tn.esprit.backend.entity.ProjetDetaille;
 import tn.esprit.backend.repository.ProjetDetailleRepository;
@@ -14,17 +16,45 @@ import java.util.List;
 @AllArgsConstructor
 public class ProjetDetailleServiceImpl implements IProjetDetailleService {
 
-    ProjetDetailleRepository projetDetailleRepository;
-    ProjetRepository projetRepository;
+    private final ProjetDetailleRepository projetDetailleRepository;
+    private final ProjetRepository projetRepository;
 
     @Override
-    public ProjetDetaille addProjetDetaille(ProjetDetaille projetDetaille) {
-        return projetDetailleRepository.save(projetDetaille);
+    public ProjetDetailleDTO addProjetDetaille(ProjetDetailleDTO dto) {
+        ProjetDetaille detail = new ProjetDetaille();
+        detail.setDescription(dto.getDescription());
+        detail.setTechnologie(dto.getTechnologie());
+        detail.setCoutProvisoire(dto.getCoutProvisoire());
+        detail.setDateDebut(dto.getDateDebut());
+
+        if (dto.getProjet() != null && dto.getProjet().getId() != null) {
+            Projet projet = projetRepository.findById(dto.getProjet().getId())
+                    .orElseThrow(() -> new RuntimeException("Projet introuvable"));
+            detail.setProjet(projet);
+        }
+
+        return toDTO(projetDetailleRepository.save(detail));
     }
 
     @Override
-    public ProjetDetaille updateProjetDetaille(ProjetDetaille projetDetaille) {
-        return projetDetailleRepository.save(projetDetaille);
+    public ProjetDetailleDTO updateProjetDetaille(ProjetDetailleDTO dto) {
+        ProjetDetaille detail = projetDetailleRepository.findById(dto.getId())
+                .orElseThrow(() -> new RuntimeException("Projet détaillé introuvable"));
+
+        detail.setDescription(dto.getDescription());
+        detail.setTechnologie(dto.getTechnologie());
+        detail.setCoutProvisoire(dto.getCoutProvisoire());
+        detail.setDateDebut(dto.getDateDebut());
+
+        if (dto.getProjet() != null && dto.getProjet().getId() != null) {
+            Projet projet = projetRepository.findById(dto.getProjet().getId())
+                    .orElseThrow(() -> new RuntimeException("Projet introuvable"));
+            detail.setProjet(projet);
+        } else {
+            detail.setProjet(null);
+        }
+
+        return toDTO(projetDetailleRepository.save(detail));
     }
 
     @Override
@@ -33,25 +63,57 @@ public class ProjetDetailleServiceImpl implements IProjetDetailleService {
     }
 
     @Override
-    public ProjetDetaille getProjetDetailleById(Long id) {
-        return projetDetailleRepository.findById(id).orElse(null);
+    public ProjetDetailleDTO getProjetDetailleById(Long id) {
+        return projetDetailleRepository.findById(id)
+                .map(this::toDTO)
+                .orElse(null);
     }
 
     @Override
-    public List<ProjetDetaille> getAllProjetsDetailles() {
-        return projetDetailleRepository.findAll();
+    public List<ProjetDetailleDTO> getAllProjetsDetailles() {
+        return projetDetailleRepository.findAll()
+                .stream()
+                .map(this::toDTO)
+                .toList();
     }
 
     @Override
-    public List<ProjetDetaille> getProjetDetaillesByProjet(Long projetId) {
-        return projetDetailleRepository.findByProjetId(projetId);
+    public List<ProjetDetailleDTO> getProjetDetaillesByProjet(Long projetId) {
+        return projetDetailleRepository.findByProjetId(projetId)
+                .stream()
+                .map(this::toDTO)
+                .toList();
     }
 
     @Override
-    public ProjetDetaille assignProjetDetailleToProjet(Long projetDetailleId, Long projetId) {
-        ProjetDetaille projetDetaille = projetDetailleRepository.findById(projetDetailleId).orElse(null);
-        Projet projet = projetRepository.findById(projetId).orElse(null);
-        projetDetaille.setProjet(projet);
-        return projetDetailleRepository.save(projetDetaille);
+    public ProjetDetailleDTO assignProjetDetailleToProjet(Long detailId, Long projetId) {
+        ProjetDetaille detail = projetDetailleRepository.findById(detailId)
+                .orElseThrow(() -> new RuntimeException("Projet détaillé introuvable"));
+
+        Projet projet = projetRepository.findById(projetId)
+                .orElseThrow(() -> new RuntimeException("Projet introuvable"));
+
+        detail.setProjet(projet);
+        return toDTO(projetDetailleRepository.save(detail));
+    }
+
+    private ProjetDetailleDTO toDTO(ProjetDetaille detail) {
+        ProjetDTO projetDTO = null;
+
+        if (detail.getProjet() != null) {
+            projetDTO = new ProjetDTO(
+                    detail.getProjet().getId(),
+                    detail.getProjet().getSujet()
+            );
+        }
+
+        return new ProjetDetailleDTO(
+                detail.getId(),
+                detail.getDescription(),
+                detail.getTechnologie(),
+                detail.getCoutProvisoire(),
+                detail.getDateDebut(),
+                projetDTO
+        );
     }
 }

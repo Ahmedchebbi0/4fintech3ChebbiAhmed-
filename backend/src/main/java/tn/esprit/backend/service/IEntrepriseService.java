@@ -1,13 +1,18 @@
 package tn.esprit.backend.service;
 
-import tn.esprit.backend.entity.Entreprise;
+import tn.esprit.backend.dto.EntrepriseDTO;
 
 import java.util.List;
 
 public interface IEntrepriseService {
-    Entreprise addEntreprise(Entreprise entreprise);
-    Entreprise updateEntreprise(Entreprise entreprise);
+
+    EntrepriseDTO addEntreprise(EntrepriseDTO entrepriseDTO);
+
+    EntrepriseDTO updateEntreprise(EntrepriseDTO entrepriseDTO);
+
     void deleteEntreprise(Long id);
-    Entreprise getEntrepriseById(Long id);
-    List<Entreprise> getAllEntreprises();
+
+    EntrepriseDTO getEntrepriseById(Long id);
+
+    List<EntrepriseDTO> getAllEntreprises();
 }

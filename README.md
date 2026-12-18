@@ -73,7 +73,7 @@ Les paramètres de connexion se trouvent dans `backend/src/main/resources/applic
 ```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/test_db?createDatabaseIfNotExist=true
 spring.datasource.username=root
-spring.datasource.password=root
+spring.datasource.password=votre_mot_de_passe
 spring.jpa.hibernate.ddl-auto=update
 ```
 
@@ -90,12 +90,12 @@ spring.jpa.hibernate.ddl-auto=update
 cd backend
 
 # Compiler et lancer
-mvn spring-boot:run
+mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
 ```
 
-Le backend démarre sur **http://localhost:8080**
+Le backend démarre sur **http://localhost:8081**
 
-Pour vérifier : ouvrir `http://localhost:8080/entreprise/all` → doit retourner `[]`
+Pour vérifier : ouvrir `http://localhost:8081/entreprise/all` → doit retourner `[]`
 
 ### 2. Frontend — Angular
 
