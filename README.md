@@ -1,3 +1,4 @@
+[![Quality Gate](http://192.168.100.226:9000/api/project_badges/quality_gate?project=2.-AppGestionDesProjets)](http://192.168.100.226:9000/summary/new_code?id=2.-AppGestionDesProjets)
 # DevOps-AppGestionDesProjets
 
 Ce dépôt contient un projet **Spring Boot** (backend) et **Angular** (frontend) utilisé dans le cadre du module **DevOps**.  
