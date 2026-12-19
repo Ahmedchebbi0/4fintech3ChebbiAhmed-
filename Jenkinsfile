@@ -1,4 +1,5 @@
 
+
 pipeline {
     agent any
 
@@ -34,6 +35,29 @@ pipeline {
                             -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
                         '''
                     }
+                }
+            }
+        }
+
+        stage('Build et déploiement Docker') {
+            steps {
+                withCredentials([string(credentialsId: 'mysql-root-password', variable: 'DB_PASSWORD')]) {
+                    sh '''
+                        set -e
+
+                        docker build -t ahmedchebbi_4fintech3_appgestionprojets:1.0 backend
+
+                        docker rm -f springboot-app || true
+
+                        docker run -d \
+                            --name springboot-app \
+                            --network devops-network \
+                            -p 8081:8080 \
+                            -e SPRING_DATASOURCE_URL="jdbc:mysql://mysql-devops:3306/test_db?createDatabaseIfNotExist=true" \
+                            -e SPRING_DATASOURCE_USERNAME=root \
+                            -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
+                            ahmedchebbi_4fintech3_appgestionprojets:1.0
+                    '''
                 }
             }
         }
