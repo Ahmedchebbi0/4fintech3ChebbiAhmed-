@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -12,8 +13,12 @@ pipeline {
         stage('Tests et couverture JaCoCo') {
             steps {
                 dir('backend') {
-                    sh 'chmod +x mvnw'
-                    sh './mvnw clean verify'
+                    withCredentials([string(credentialsId: 'mysql-root-password', variable: 'DB_PASSWORD')]) {
+                        withEnv(['SPRING_DATASOURCE_URL=jdbc:mysql://mysql-devops:3306/test_db?createDatabaseIfNotExist=true']) {
+                            sh 'chmod +x mvnw'
+                            sh './mvnw clean verify'
+                        }
+                    }
                 }
             }
         }
