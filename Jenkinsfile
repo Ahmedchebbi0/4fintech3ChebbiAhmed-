@@ -1,5 +1,4 @@
 
-
 pipeline {
     agent any
 
@@ -15,9 +14,14 @@ pipeline {
             steps {
                 dir('backend') {
                     withCredentials([string(credentialsId: 'mysql-root-password', variable: 'DB_PASSWORD')]) {
-                        withEnv(['SPRING_DATASOURCE_URL=jdbc:mysql://mysql-devops:3306/test_db?createDatabaseIfNotExist=true']) {
-                            sh 'chmod +x mvnw'
-                            sh './mvnw clean verify'
+                        withEnv([
+                            'SPRING_DATASOURCE_URL=jdbc:mysql://mysql-devops:3306/test_db?createDatabaseIfNotExist=true'
+                        ]) {
+                            sh '''
+                                export SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD"
+                                chmod +x mvnw
+                                ./mvnw clean verify
+                            '''
                         }
                     }
                 }
